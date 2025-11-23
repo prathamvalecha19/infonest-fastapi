@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>InfoNest Helpdesk</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+    <!-- Top Navbar -->
+    <div class="top-bar">
+        <div class="brand-section">
+            <span class="brand">InfoNest</span>
+            <span class="brand-subtitle">for Silver Oak University</span>
+        </div>
+        <div class="menu">
+            <button id="menu-btn">☰</button>
+            <div id="menu-dropdown" class="hide">
+                <span>Signed in as {{ username }}</span>
+                <button id="theme-btn" type="button">Toggle theme</button>
+                <button id="history-btn" type="button">Search history</button>
+                <button id="clear-btn" type="button">Clear chat</button>
+                <button id="logout-btn" type="button">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main chat page -->
+    <div class="main-container" style="margin-top:54px; justify-content:center;">
+
+        <section class="chat-shell" style="max-width:1050px; width:100%; display:flex; flex-direction:column;">
+
+            <!-- Hero / header card (no ugly phone number) -->
+            <div class="hero-card">
+                <div class="hero-left">
+                    <div class="hero-text">
+                        <h1>Ask anything about Silver Oak University.</h1>
+                        <p>
+                            Type your question below or tap a suggestion. I’ll use FAQs, trusted sources
+                            and AI to help you.
+                        </p>
+                        <p class="hero-username">
+                            Logged in as <strong>{{ username }}</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="hero-prompts">
+                    <span class="prompt-label">Try asking:</span>
+                    <div class="prompt-chips">
+                        <button class="prompt-chip"
+                                data-question="What are the eligibility criteria for B.Tech at Silver Oak University?">
+                            🎓 B.Tech eligibility
+                        </button>
+                        <button class="prompt-chip"
+                                data-question="What is the highest placement package at Silver Oak University?">
+                            💼 Highest package
+                        </button>
+                        <button class="prompt-chip"
+                                data-question="Tell me about hostel and campus facilities at Silver Oak University.">
+                            🏫 Hostel & campus
+                        </button>
+                        <button class="prompt-chip"
+                                data-question="How can I contact the admission cell of Silver Oak University?">
+                            ☎️ Admission contact
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat messages -->
+            <div id="chat-box" class="chat-box">
+                <!-- Messages are injected here by script.js -->
+            </div>
+
+            <!-- Input bar (message box) -->
+            <div class="input-area">
+                <div class="input-wrapper">
+                    <input
+                        id="userinput"
+                        type="text"
+                        placeholder="Ask about admissions, fees, placements, branches, hostels..."
+                        autocomplete="off"
+                    />
+                    <ul id="faq-suggest" class="faq-autosuggest" style="display:none"></ul>
+                </div>
+                <button id="send-btn" type="button">Send</button>
+                <button id="mic-btn" type="button" title="Speak"></button>
+            </div>
+        </section>
+    </div>
+
+    <!-- History modal (used by script.js) -->
+    <div id="history-modal" class="history-modal hide">
+        <div class="history-content">
+            <h3>Search history</h3>
+            <ul id="history-list"></ul>
+            <button type="button" class="close-history-btn" onclick="hideHistory()">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+    <script>
+        // Fill the input when clicking on a suggestion chip
+        document.querySelectorAll(".prompt-chip").forEach((chip) => {
+            chip.addEventListener("click", () => {
+                const q = chip.getAttribute("data-question");
+                const input = document.getElementById("userinput");
+                if (input) {
+                    input.value = q;
+                    input.focus();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
