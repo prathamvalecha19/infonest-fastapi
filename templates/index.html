@@ -1,119 +1,382 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8" />
-    <title>InfoNest Helpdesk</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="stylesheet" href="/static/style.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InfoNest — Silver Oak University</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1b2a;--panel:#162032;--card:#1c2b3e;--border:#243549;
+  --amber:#f5a623;--teal:#2dd4bf;--text:#e8eef5;--muted:#7a90a8;
+  --ub:#1e3a52;--bb:#192a3c;--inp:#152030;
+  --font:'Sora',sans-serif;--body:'DM Sans',sans-serif;
+}
+body.light{
+  --bg:#f0f4f8;--panel:#fff;--card:#f7fafd;--border:#d0dce8;
+  --text:#1a2535;--muted:#607080;--ub:#dbeeff;--bb:#f0f6ff;--inp:#f5f9fc;
+}
+html,body{height:100%;font-family:var(--body);background:var(--bg);color:var(--text);transition:background .2s,color .2s}
+
+/* TOPBAR */
+.topbar{position:fixed;top:0;left:0;right:0;height:58px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.3)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--amber),var(--teal));border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font);font-weight:700;font-size:16px;color:#0d1b2a}
+.brand-name{font-family:var(--font);font-weight:700;font-size:18px;color:var(--amber)}
+.brand-sub{font-size:11px;color:var(--muted);letter-spacing:.3px}
+.topbar-right{display:flex;align-items:center;gap:6px;position:relative}
+.tb-btn{background:none;border:none;color:var(--muted);cursor:pointer;width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;transition:background .15s,color .15s}
+.tb-btn:hover{background:var(--border);color:var(--text)}
+.drop{position:absolute;top:46px;right:0;background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.4);min-width:210px;overflow:hidden;z-index:200}
+.drop.hide{display:none}
+.drop-user{padding:13px 16px;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}
+.drop-user strong{display:block;font-size:15px;color:var(--text);margin-bottom:2px;font-family:var(--font)}
+.drop-btn{width:100%;background:none;border:none;padding:12px 16px;text-align:left;color:var(--text);font-family:var(--body);font-size:14px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .12s}
+.drop-btn:hover{background:var(--border)}
+.drop-btn.red{color:#f87171}
+.drop-btn.red:hover{background:rgba(248,113,113,.1)}
+
+/* LAYOUT */
+.wrap{display:flex;flex-direction:column;height:100vh;padding-top:58px}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--card),var(--panel));border-bottom:1px solid var(--border);padding:16px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.hero h1{font-family:var(--font);font-size:18px;font-weight:600;margin-bottom:3px}
+.hero p{font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:var(--card);border:1px solid var(--border);color:var(--text);font-family:var(--body);font-size:12px;padding:7px 13px;border-radius:999px;cursor:pointer;transition:background .15s,border-color .15s,color .15s;white-space:nowrap}
+.chip:hover{background:var(--amber);border-color:var(--amber);color:#0d1b2a;font-weight:600}
+
+/* CHAT */
+.chat{flex:1;overflow-y:auto;padding:20px 16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.chat::-webkit-scrollbar{width:5px}
+.chat::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.row{display:flex;gap:9px;align-items:flex-end;max-width:780px;width:100%;animation:fadeUp .2s ease}
+.row.user{flex-direction:row-reverse;margin-left:auto}
+.row.bot{margin-right:auto}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.av.b{background:linear-gradient(135deg,var(--teal),#1a9d8f)}
+.av.u{background:linear-gradient(135deg,var(--amber),#c77d05)}
+.bub{padding:12px 16px;border-radius:14px;font-size:14.5px;line-height:1.65;max-width:calc(100% - 44px);word-break:break-word}
+.row.user .bub{background:var(--ub);border:1px solid rgba(45,212,191,.15);border-bottom-right-radius:3px}
+.row.bot  .bub{background:var(--bb);border:1px solid var(--border);border-bottom-left-radius:3px}
+.dots{display:flex;gap:5px;padding:4px 0;align-items:center}
+.dots span{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:db 1.2s infinite ease-in-out}
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+@keyframes db{0%,80%,100%{transform:scale(.55);opacity:.4}40%{transform:scale(1);opacity:1}}
+
+/* INPUT */
+.input-area{border-top:1px solid var(--border);background:var(--panel);padding:12px 16px}
+.input-row{display:flex;gap:9px;align-items:center;max-width:780px;margin:0 auto;position:relative}
+.input-wrap{flex:1;position:relative}
+#userinput{width:100%;background:var(--inp);border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;font-family:var(--body);font-size:15px;color:var(--text);outline:none;transition:border-color .18s}
+#userinput:focus{border-color:var(--amber)}
+#userinput::placeholder{color:var(--muted)}
+#send-btn{background:linear-gradient(135deg,var(--amber),#c97f05);border:none;border-radius:12px;width:50px;height:50px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:opacity .15s,transform .1s}
+#send-btn:hover{opacity:.88}
+#send-btn:active{transform:scale(.94)}
+#send-btn svg{width:22px;height:22px;fill:#0d1b2a}
+#mic-btn{background:var(--card);border:1.5px solid var(--border);border-radius:12px;width:50px;height:50px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;flex-shrink:0;transition:background .15s}
+#mic-btn:hover{background:var(--border)}
+
+/* FAQ SUGGEST */
+.faq-drop{position:absolute;bottom:calc(100% + 6px);left:0;right:0;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.4);max-height:210px;overflow-y:auto;z-index:50;display:none}
+.faq-drop li{list-style:none;padding:11px 15px;font-size:13.5px;color:var(--text);cursor:pointer;border-bottom:1px solid var(--border);transition:background .1s}
+.faq-drop li:last-child{border:none}
+.faq-drop li:hover,.faq-drop li.sel{background:var(--border);color:var(--amber)}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px}
+.overlay.hide{display:none}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:18px;box-shadow:0 8px 40px rgba(0,0,0,.5);padding:26px;width:100%;max-width:400px;max-height:70vh;display:flex;flex-direction:column}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modal-head h3{font-family:var(--font);font-size:16px;color:var(--text)}
+.modal-close{background:none;border:none;color:var(--muted);font-size:24px;cursor:pointer;line-height:1}
+.modal-close:hover{color:var(--text)}
+.hlist{list-style:none;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:5px}
+.hlist li{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 13px;font-size:13.5px;cursor:pointer;transition:background .12s,color .12s}
+.hlist li:hover{background:var(--border);color:var(--amber)}
+.hempty{color:var(--muted);font-size:13px;text-align:center;padding:18px}
+
+@media(max-width:600px){
+  .hero{padding:12px}.chip{font-size:11px;padding:6px 10px}
+  .chat{padding:14px 10px}.input-area{padding:10px}
+  #send-btn,#mic-btn{width:44px;height:44px}
+}
+</style>
 </head>
 <body>
-    <!-- Top Navbar -->
-    <div class="top-bar">
-        <div class="brand-section">
-            <span class="brand">InfoNest</span>
-            <span class="brand-subtitle">for Silver Oak University</span>
-        </div>
-        <div class="menu">
-            <button id="menu-btn">☰</button>
-            <div id="menu-dropdown" class="hide">
-                <span>Signed in as {{ username }}</span>
-                <button id="theme-btn" type="button">Toggle theme</button>
-                <button id="history-btn" type="button">Search history</button>
-                <button id="clear-btn" type="button">Clear chat</button>
-                <button id="logout-btn" type="button">Logout</button>
-            </div>
-        </div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">IN</div>
+    <div>
+      <div class="brand-name">InfoNest</div>
+      <div class="brand-sub">Silver Oak University</div>
     </div>
-
-    <!-- Main chat page -->
-    <div class="main-container" style="margin-top:54px; justify-content:center;">
-
-        <section class="chat-shell" style="max-width:1050px; width:100%; display:flex; flex-direction:column;">
-
-            <!-- Hero / header card (no ugly phone number) -->
-            <div class="hero-card">
-                <div class="hero-left">
-                    <div class="hero-text">
-                        <h1>Ask anything about Silver Oak University.</h1>
-                        <p>
-                            Type your question below or tap a suggestion. I’ll use FAQs, trusted sources
-                            and AI to help you.
-                        </p>
-                        <p class="hero-username">
-                            Logged in as <strong>{{ username }}</strong>
-                        </p>
-                    </div>
-                </div>
-
-                <div class="hero-prompts">
-                    <span class="prompt-label">Try asking:</span>
-                    <div class="prompt-chips">
-                        <button class="prompt-chip"
-                                data-question="What are the eligibility criteria for B.Tech at Silver Oak University?">
-                            🎓 B.Tech eligibility
-                        </button>
-                        <button class="prompt-chip"
-                                data-question="What is the highest placement package at Silver Oak University?">
-                            💼 Highest package
-                        </button>
-                        <button class="prompt-chip"
-                                data-question="Tell me about hostel and campus facilities at Silver Oak University.">
-                            🏫 Hostel & campus
-                        </button>
-                        <button class="prompt-chip"
-                                data-question="How can I contact the admission cell of Silver Oak University?">
-                            ☎️ Admission contact
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Chat messages -->
-            <div id="chat-box" class="chat-box">
-                <!-- Messages are injected here by script.js -->
-            </div>
-
-            <!-- Input bar (message box) -->
-            <div class="input-area">
-                <div class="input-wrapper">
-                    <input
-                        id="userinput"
-                        type="text"
-                        placeholder="Ask about admissions, fees, placements, branches, hostels..."
-                        autocomplete="off"
-                    />
-                    <ul id="faq-suggest" class="faq-autosuggest" style="display:none"></ul>
-                </div>
-                <button id="send-btn" type="button">Send</button>
-                <button id="mic-btn" type="button" title="Speak"></button>
-            </div>
-        </section>
+  </div>
+  <div class="topbar-right">
+    <button class="tb-btn" id="theme-btn" title="Toggle theme">🌙</button>
+    <button class="tb-btn" id="menu-btn" title="Menu">☰</button>
+    <div class="drop hide" id="drop">
+      <div class="drop-user"><strong>{{ username }}</strong>Signed in</div>
+      <button class="drop-btn" id="history-btn">🕓  Search history</button>
+      <button class="drop-btn" id="clear-btn">🗑  Clear chat</button>
+      <button class="drop-btn red" id="logout-btn">← Logout</button>
     </div>
+  </div>
+</header>
 
-    <!-- History modal (used by script.js) -->
-    <div id="history-modal" class="history-modal hide">
-        <div class="history-content">
-            <h3>Search history</h3>
-            <ul id="history-list"></ul>
-            <button type="button" class="close-history-btn" onclick="hideHistory()">
-                Close
-            </button>
-        </div>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Ask anything about Silver Oak University 🎓</h1>
+      <p>Powered by AI · web search · structured data</p>
     </div>
+    <div class="chips" id="chips">
+      <button class="chip" data-q="What are the eligibility criteria for B.Tech at Silver Oak University?">🎓 B.Tech eligibility</button>
+      <button class="chip" data-q="What is the highest placement package at Silver Oak University?">💼 Highest package</button>
+      <button class="chip" data-q="Tell me about hostel and campus facilities at Silver Oak University.">🏫 Hostel &amp; campus</button>
+      <button class="chip" data-q="How can I contact the admission cell of Silver Oak University?">📞 Admission contact</button>
+      <button class="chip" data-q="What courses are offered at Silver Oak University?">📚 Courses offered</button>
+    </div>
+  </div>
 
-    <script src="/static/script.js"></script>
-    <script>
-        // Fill the input when clicking on a suggestion chip
-        document.querySelectorAll(".prompt-chip").forEach((chip) => {
-            chip.addEventListener("click", () => {
-                const q = chip.getAttribute("data-question");
-                const input = document.getElementById("userinput");
-                if (input) {
-                    input.value = q;
-                    input.focus();
-                }
-            });
-        });
-    </script>
+  <div class="chat" id="chat"></div>
+
+  <div class="input-area">
+    <div class="input-row">
+      <div class="input-wrap">
+        <input id="userinput" type="text" placeholder="Ask about admissions, fees, placements, faculty…" autocomplete="off">
+        <ul class="faq-drop" id="faq-drop"></ul>
+      </div>
+      <button id="mic-btn" title="Voice input">🎙</button>
+      <button id="send-btn" title="Send">
+        <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hide" id="hist-overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Search history</h3>
+      <button class="modal-close" id="hist-close">×</button>
+    </div>
+    <ul class="hlist" id="hlist"></ul>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+// Elements
+var chat       = document.getElementById('chat');
+var inp        = document.getElementById('userinput');
+var sendBtn    = document.getElementById('send-btn');
+var micBtn     = document.getElementById('mic-btn');
+var faqDrop    = document.getElementById('faq-drop');
+var menuBtn    = document.getElementById('menu-btn');
+var drop       = document.getElementById('drop');
+var themeBtn   = document.getElementById('theme-btn');
+var clearBtn   = document.getElementById('clear-btn');
+var histBtn    = document.getElementById('history-btn');
+var logoutBtn  = document.getElementById('logout-btn');
+var histOverlay= document.getElementById('hist-overlay');
+var histClose  = document.getElementById('hist-close');
+var hlist      = document.getElementById('hlist');
+var chips      = document.getElementById('chips');
+
+var faqList = [], faqIdx = -1, origVal = '';
+var history = JSON.parse(localStorage.getItem('in_hist') || '[]');
+
+// Theme
+if(localStorage.getItem('in_theme')==='light') document.body.classList.add('light');
+themeBtn.onclick = function(){
+  document.body.classList.toggle('light');
+  localStorage.setItem('in_theme', document.body.classList.contains('light')?'light':'dark');
+};
+
+// Menu
+menuBtn.onclick = function(e){
+  e.stopPropagation();
+  drop.classList.toggle('hide');
+};
+document.addEventListener('click', function(){ drop.classList.add('hide'); });
+drop.addEventListener('click', function(e){ e.stopPropagation(); });
+
+// Logout
+logoutBtn.onclick = function(){ window.location.href='/logout'; };
+
+// Clear
+clearBtn.onclick = function(){
+  if(confirm('Clear chat?')){ chat.innerHTML=''; }
+  drop.classList.add('hide');
+};
+
+// History modal
+histBtn.onclick = function(){
+  renderHist();
+  histOverlay.classList.remove('hide');
+  drop.classList.add('hide');
+};
+histClose.onclick = function(){ histOverlay.classList.add('hide'); };
+histOverlay.onclick = function(e){ if(e.target===histOverlay) histOverlay.classList.add('hide'); };
+
+function renderHist(){
+  hlist.innerHTML='';
+  if(!history.length){ hlist.innerHTML='<div class="hempty">No searches yet.</div>'; return; }
+  history.slice().reverse().forEach(function(q){
+    var li=document.createElement('li');
+    li.textContent=q;
+    li.onclick=function(){ inp.value=q; inp.focus(); histOverlay.classList.add('hide'); };
+    hlist.appendChild(li);
+  });
+}
+
+function saveHist(q){
+  history=history.filter(function(x){return x!==q;});
+  history.push(q);
+  if(history.length>40) history.shift();
+  localStorage.setItem('in_hist', JSON.stringify(history));
+}
+
+// Chips
+chips.addEventListener('click', function(e){
+  var c=e.target.closest('.chip');
+  if(!c) return;
+  inp.value=c.dataset.q;
+  inp.focus();
+});
+
+// FAQ suggest
+function closeFaq(){
+  faqDrop.style.display='none';
+  faqDrop.innerHTML='';
+  faqList=[]; faqIdx=-1;
+}
+
+inp.addEventListener('input', function(){
+  var txt=inp.value.trim();
+  origVal=txt;
+  if(txt.length<2){ closeFaq(); return; }
+  fetch('/faq_suggestions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({user_input:txt})
+  }).then(function(r){return r.json();}).then(function(d){
+    faqList=d.suggestions||[]; faqIdx=-1;
+    if(faqList.length){
+      faqDrop.innerHTML=faqList.map(function(q,i){return '<li data-i="'+i+'">'+q+'</li>';}).join('');
+      faqDrop.style.display='block';
+    } else { closeFaq(); }
+  }).catch(closeFaq);
+});
+
+faqDrop.addEventListener('mousedown', function(e){
+  var li=e.target.closest('li');
+  if(!li) return;
+  e.preventDefault();
+  inp.value=li.textContent;
+  closeFaq();
+  inp.focus();
+});
+
+inp.addEventListener('blur', function(){ setTimeout(closeFaq, 160); });
+
+inp.addEventListener('keydown', function(e){
+  if(faqList.length && (e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Escape')){
+    e.preventDefault();
+    if(e.key==='Escape'){ inp.value=origVal; closeFaq(); return; }
+    faqIdx = e.key==='ArrowDown'
+      ? Math.min(faqIdx+1, faqList.length-1)
+      : Math.max(faqIdx-1, 0);
+    inp.value=faqList[faqIdx];
+    Array.from(faqDrop.children).forEach(function(li,i){ li.classList.toggle('sel',i===faqIdx); });
+    return;
+  }
+  if(e.key==='Enter' && faqList.length && faqIdx>=0){
+    e.preventDefault(); inp.value=faqList[faqIdx]; closeFaq(); send(); return;
+  }
+  if(e.key==='Enter'){ e.preventDefault(); send(); }
+});
+
+// SEND
+sendBtn.addEventListener('click', send);
+
+function send(){
+  var msg=inp.value.trim();
+  if(!msg){ inp.focus(); return; }
+  inp.value='';
+  inp.focus();
+  closeFaq();
+  saveHist(msg);
+  addMsg(msg,'user');
+  var typing=addTyping();
+  fetch('/get_response',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({user_input:msg})
+  }).then(function(r){return r.json();}).then(function(d){
+    typing.remove();
+    addMsg(d.answer||'Sorry, no response received.','bot');
+  }).catch(function(){
+    typing.remove();
+    addMsg('Network error — is the server running?','bot');
+  });
+}
+
+function addMsg(text, who){
+  var row=document.createElement('div');
+  row.className='row '+who;
+  var av=document.createElement('div');
+  av.className='av '+(who==='user'?'u':'b');
+  av.textContent=who==='user'?'👤':'🤖';
+  var bub=document.createElement('div');
+  bub.className='bub';
+  bub.textContent=text;
+  row.appendChild(av);
+  row.appendChild(bub);
+  chat.appendChild(row);
+  chat.scrollTop=chat.scrollHeight;
+  return row;
+}
+
+function addTyping(){
+  var row=document.createElement('div');
+  row.className='row bot';
+  var av=document.createElement('div');
+  av.className='av b'; av.textContent='🤖';
+  var bub=document.createElement('div');
+  bub.className='bub';
+  bub.innerHTML='<div class="dots"><span></span><span></span><span></span></div>';
+  row.appendChild(av); row.appendChild(bub);
+  chat.appendChild(row); chat.scrollTop=chat.scrollHeight;
+  return row;
+}
+
+// Speech
+var recog=null;
+if('webkitSpeechRecognition' in window||'SpeechRecognition' in window){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  recog=new SR(); recog.lang='en-IN'; recog.interimResults=false;
+  recog.onresult=function(e){ inp.value=e.results[0][0].transcript; send(); };
+  recog.onend=function(){ micBtn.style.borderColor=''; };
+}
+micBtn.onclick=function(){
+  if(!recog){ alert('Speech not supported in this browser.'); return; }
+  micBtn.style.borderColor='#f87171';
+  recog.start();
+};
+
+inp.focus();
+})();
+</script>
 </body>
 </html>

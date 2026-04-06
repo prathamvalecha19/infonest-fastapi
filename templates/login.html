@@ -1,40 +1,60 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Login InfoNest</title>
-    <link rel="stylesheet" href="/static/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login — InfoNest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0d1b2a;--panel:#162032;--border:#243549;--amber:#f5a623;--teal:#2dd4bf;--text:#e8eef5;--muted:#7a90a8;--inp:#0f1c2c;--font:'Sora',sans-serif;--body:'DM Sans',sans-serif}
+body{font-family:var(--body);background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:20px;box-shadow:0 8px 40px rgba(0,0,0,.5);padding:40px 36px;width:100%;max-width:420px}
+.logo{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:28px}
+.logo-icon{width:48px;height:48px;background:linear-gradient(135deg,var(--amber),var(--teal));border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:var(--font);font-weight:700;font-size:22px;color:#0d1b2a}
+.logo-name{font-family:var(--font);font-weight:700;font-size:24px;color:var(--amber)}
+h2{font-family:var(--font);font-size:22px;font-weight:600;text-align:center;margin-bottom:6px}
+.sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:26px}
+.err{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35);border-radius:9px;padding:11px 14px;font-size:13.5px;color:#f87171;margin-bottom:18px;text-align:center}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-bottom:6px}
+.field input{width:100%;background:var(--inp);border:1.5px solid var(--border);border-radius:10px;padding:13px 15px;font-family:var(--body);font-size:15px;color:var(--text);outline:none;transition:border-color .18s}
+.field input:focus{border-color:var(--amber)}
+.field input::placeholder{color:var(--muted)}
+.btn{width:100%;background:linear-gradient(135deg,var(--amber),#c97f05);border:none;border-radius:11px;padding:14px;font-family:var(--font);font-size:16px;font-weight:600;color:#0d1b2a;cursor:pointer;margin-top:6px;transition:opacity .15s,transform .1s}
+.btn:hover{opacity:.9}
+.btn:active{transform:scale(.98)}
+.link{text-align:center;margin-top:18px;font-size:14px;color:var(--muted)}
+.link a{color:var(--amber);text-decoration:none;font-weight:500}
+.link a:hover{text-decoration:underline}
+</style>
 </head>
 <body>
-    <div class="top-bar">
-        <div class="brand-section">
-            <span class="brand">InfoNest</span>
-            <span class="brand-subtitle">for Silver Oak University</span>
-        </div>
-        <div class="menu">
-            <button id="menu-btn">☰</button>
-            <div id="menu-dropdown" class="hide">
-                <span style="padding:11px 18px;font-size:15px;color:#555;">Logged in</span>
-                <button id="theme-btn">Toggle Theme</button>
-                <button id="history-btn">History</button>
-                <button id="clear-btn">Clear Chat</button>
-                <button id="logout-btn">Logout</button>
-            </div>
-        </div>
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">IN</div>
+    <div class="logo-name">InfoNest</div>
+  </div>
+  <h2>Welcome back</h2>
+  <div class="sub">Sign in to access your university helpdesk</div>
+
+  {% if error %}
+  <div class="err">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/login">
+    <div class="field">
+      <label for="uid">Email or Phone</label>
+      <input id="uid" name="userid" type="text" placeholder="you@example.com" required autofocus>
     </div>
-    <div class="center-box">
-        <h2>Login</h2>
-        <form method="post" action="/login">
-            <input type="text" name="userid" placeholder="Gmail or Phone" required><br>
-            <input type="password" name="password" placeholder="Password" required><br>
-            <button type="submit">Login</button>
-        </form>
-        <div style="margin-top:10px;">
-            <a href="/register">Create an account</a>
-        </div>
-        {% if error %}
-        <div class="error">{{error}}</div>
-        {% endif %}
+    <div class="field">
+      <label for="pwd">Password</label>
+      <input id="pwd" name="password" type="password" placeholder="••••••••" required>
     </div>
-    <script src="/static/script.js"></script>
+    <button type="submit" class="btn">Sign in →</button>
+  </form>
+  <div class="link">Don't have an account? <a href="/register">Create one</a></div>
+</div>
 </body>
 </html>
